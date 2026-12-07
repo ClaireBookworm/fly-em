@@ -4,9 +4,9 @@ import './theme.css';
 import './fonts.css';
 import './editorial.css';
 export const metadata: Metadata = {
-  title: 'Fly Circuit Observatory',
+  title: 'Can You Run a Fly Brain? · Fly/EM',
   description:
-    'Explore three fly brain circuits and compare anatomical wiring, model dynamics, and experimental physiology.',
+    'We mapped every wire in a fruit fly’s brain. An interactive essay and connectome lab exploring why anatomy is only half a brain.',
   icons: { icon: '/favicon.svg' },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

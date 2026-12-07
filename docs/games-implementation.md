@@ -1,6 +1,8 @@
 # Playable experiments — 9 September 2026
 
-The first three concepts from `playable-neuroscience-concepts.md` are implemented as local routes. Navigation links connect them with the existing lab, neuron lesson and embodied experience.
+The public games are Circuit garden and Which wiring?. Navigation connects them with the existing lab, neuron lesson and embodied experience. On 20 September, Face code was removed from navigation and its public route was deleted; its prototype source and earlier research notes remain in the repository.
+
+The two remaining games now introduce their questions before the controls. Garden explains current → voltage → threshold event → neighboring current, with a first A → B experiment. The real-culture challenge labels islands and growth tracks, distinguishes recorded calcium-derived summaries from the sandbox, and places the original paper figure after that explanation. Which wiring? describes its binary left/right target, labeled training examples, fixed networks, learned decoder, separate test examples, and the limits of applying a heading-circuit extract to this invented visual task.
 
 ## Circuit garden — `/games/garden`
 
@@ -36,7 +38,7 @@ Scores are calculated, not scripted. The default easy task can be solved by all 
 
 The player guesses the anatomical model before revealing identities. Unit inspection, four-unit or all-unit silencing with a frozen original decoder, and retraining with silenced units are implemented. Selection of four units uses the aggregate magnitude of standardized readout coefficients over the four temporal windows. It is an implementation importance heuristic, not a biological attribution. Repeated test-set inspection makes this exploratory; no confirmatory significance claim is made.
 
-## Face-code prototype — `/games/faces`
+## Retired Face-code prototype — no public route
 
 A four-feature schematic stimulus model inspired by Chang & Tsao (2017), DOI 10.1016/j.cell.2017.05.011. Four invented independent encoding axes map eye spacing, face width, nose length and mouth width to predicted response rates. A geometric projection constructs changes that preserve all watched responses. With all four independent axes watched, there is no remaining null direction in this noiseless four-dimensional example.
 
@@ -44,7 +46,7 @@ The game's stimulus graphics are parameterized diagrams, not the study's photogr
 
 ## Original research media
 
-Each game includes an original-paper media section. Editorial choices and captions are centralized in `content/game-research.ts`; assets and exact provenance are documented in `public/data/games/research/README.md`. Garden uses Yamamoto et al. Figure 1, wiring uses Hulse et al. Figure 16, and Face code streams Chang & Tsao Movie S2 from CaltechAUTHORS. Figures can be enlarged; source links remain available if media fails. The video has a descriptive caption track and does not autoplay. It is a 24-second movie with an audio stream, verified with ffprobe. No expiring redirected URL is stored.
+Each public game includes an original-paper media section. Editorial choices and captions are centralized in `content/game-research.ts`; assets and exact provenance are documented in `public/data/games/research/README.md`. Garden uses Yamamoto et al. Figure 1 and wiring uses Hulse et al. Figure 16. The retired Face-code prototype references Chang & Tsao Movie S2 from CaltechAUTHORS. Figures can be enlarged; source links remain available if media fails. The archived video component has a descriptive caption track and does not autoplay. It is a 24-second movie with an audio stream, verified with ffprobe. No expiring redirected URL is stored.
 
 ## Digital Sphinx — opening on `/embodied`
 
@@ -56,6 +58,8 @@ The video is embedded remotely and has a publisher-page fallback. On 9 September
 
 ## Validation and local preview
 
-All 40 model/data tests passed, including playback boundaries, deletion, causal delay, inhibition blockade, stable dynamics, face null-space constraints, actual decoder training, all-unit silencing, and archived experimental values. TypeScript, lint and the production build also passed. The local garden route returned HTTP 200. No browser interaction or screenshot QA was requested or performed.
+20 September exposition update: TypeScript, lint and static production build passed. Browser checks verified the bridge popover, culture-layout selection and measured-result reveal, the training explanation, and training/revealing all three wiring models (48/48 each at the default setting). The production route list excludes Face code. The underlying simulation and decoder algorithms were unchanged.
+
+Original 9 September validation: all 40 model/data tests passed, including playback boundaries, deletion, causal delay, inhibition blockade, stable dynamics, face null-space constraints, actual decoder training, all-unit silencing, and archived experimental values. TypeScript, lint and the production build also passed. The local garden route returned HTTP 200. No browser interaction or screenshot QA was performed at that stage.
 
 Local development remains on port 3001. Vite file watching excludes research environments in `work`, generated output, and local Wrangler state; scanning these large directories had stalled restarts. The code is not published as part of this local editing task.

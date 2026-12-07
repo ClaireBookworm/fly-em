@@ -32,7 +32,7 @@ export const gameResearch: Record<'garden' | 'wiring' | 'faces', GameResearch> =
       measured:
         'Panel B shows fluorescence traces and inferred spike events. Light stimulates selected cells; D–F compare activity before, during and after stimulation. Fluorescence measures a calcium signal, not millivolts.',
       comparison:
-        'This is the study behind the culture challenge below. The cells you build above are a teaching model, not reconstructions of these cultures.',
+        'This is the study behind the culture challenge above. Its plotted results come from the authors’ processed measurements. The cells you build in the sandbox are a teaching model, not reconstructions of these cultures.',
       rights: '© 2023 The Authors · CC BY-NC 4.0. Original figure, unchanged.',
       rightsUrl: 'https://creativecommons.org/licenses/by-nc/4.0/',
     },

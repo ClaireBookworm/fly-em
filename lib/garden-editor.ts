@@ -13,6 +13,7 @@ export type GardenAction =
   | { type: 'select'; id: number }
   | { type: 'connect' }
   | { type: 'pulse'; id: number }
+  | { type: 'load'; state: GardenEditor }
   | { type: 'clear' };
 
 export const initialGarden: GardenEditor = {
@@ -108,6 +109,13 @@ export function gardenEditor(
       return state.cells.some((c) => c.id === action.id)
         ? { ...state, pulseCell: action.id }
         : state;
+    case 'load':
+      return {
+        ...action.state,
+        cells: action.state.cells.map((c) => ({ ...c })),
+        edges: action.state.edges.map((e) => ({ ...e })),
+        connecting: null,
+      };
     case 'clear':
       return { ...initialGarden, cells: [...initialGarden.cells], edges: [] };
   }

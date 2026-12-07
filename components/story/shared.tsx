@@ -1,57 +1,16 @@
 /* Effects stop the external playback clock at its final sample; React compiler is not enabled. */
 /* oxlint-disable react/react-compiler */
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowRight, Pause, Play } from 'lucide-react';
-import { ThemeToggle } from '@/components/theme-toggle';
+import { SiteNav } from '@/components/site-nav';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { LessonCopy } from './lesson-copy';
 
 export function StoryHeader({ part }: { part: 'connectome' | 'neuron' }) {
-  const progress = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const max = document.documentElement.scrollHeight - innerHeight;
-        if (progress.current)
-          progress.current.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-      });
-    };
-    update();
-    addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
-    return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener('scroll', update);
-      removeEventListener('resize', update);
-    };
-  }, []);
   return (
-    <header className="essay-header">
-      <a href="/" className="essay-wordmark">
-        fly<span>/</span>em
-      </a>
-      <nav aria-label="Story navigation">
-        <a href="/" aria-current={part === 'connectome' ? 'page' : undefined}>
-          Connectome lab
-        </a>
-        <a href="/learn" aria-current={part === 'neuron' ? 'page' : undefined}>
-          Neuron models
-        </a>
-        <a
-          className="essay-bench-link"
-          href={part === 'connectome' ? '/explore' : '/lab'}
-        >
-          Open workbench ↗
-        </a>
-        <a href="/games/garden">Circuit games</a>
-        <ThemeToggle />
-      </nav>
-      <div className="essay-progress" ref={progress} />
-    </header>
+    <SiteNav active={part === 'neuron' ? 'learn' : 'observatory'} progress />
   );
 }
 export function Chapter({

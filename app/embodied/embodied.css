@@ -1,24 +1,207 @@
 .embodied-page {
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0 28px 70px;
+  padding: 24px 28px 60px;
   color: var(--foreground);
 }
-.sphinx-opening { border-block:1px solid var(--border); padding:24px 0; margin:24px 0; }
-.sphinx-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:22px; align-items:start; }
-.sphinx-film { min-width:0; }
-.sphinx-film video { width:100%; display:block; aspect-ratio:16/10; object-fit:contain; background:#171a19; border-radius:4px; }
-.sphinx-steps { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:16px; }
-.sphinx-steps button { height:auto; min-height:34px; white-space:normal; font-size:14px; }
-.sphinx-steps button[aria-pressed=true],.sphinx-loop button[aria-pressed=true] { background:var(--primary); color:var(--primary-foreground); }
-.sphinx-loop { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:16px 0; }
-.sphinx-loop button { height:auto; min-height:36px; white-space:normal; font-size:14px; }
-.sphinx-loop span { font-size:14px; }
-.sphinx-opening details { margin:16px 0 0; font:16px/1.6 var(--font-reading); }
-.sphinx-opening summary { cursor:pointer; font:14px/1.5 var(--font-sans); }
-.sphinx-next { display:inline-block; margin-top:12px; text-decoration:underline; }
-.sphinx-video-fallback { aspect-ratio:16/10; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--secondary); padding:20px; }
-@media(max-width:800px) { .sphinx-grid { grid-template-columns:1fr; } }
+.embodied-header {
+  margin-bottom: 18px;
+}
+.embodied-chapter-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-warm);
+  margin-bottom: 6px;
+}
+.embodied-toc {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.embodied-toc a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.embodied-toc a:hover {
+  color: var(--primary);
+}
+.sphinx-opening {
+  border-block: 1px solid var(--border);
+  padding: 22px 0;
+  margin: 18px 0 24px;
+}
+.sphinx-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.sphinx-film {
+  min-width: 0;
+}
+.sphinx-film video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/10;
+  object-fit: contain;
+  background: #171d1a;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+.sphinx-diagram-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sphinx-diagram-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-cool);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.sphinx-diagram-svg {
+  width: 100%;
+  display: block;
+  background: var(--canvas);
+}
+.sphinx-node {
+  cursor: pointer;
+}
+.sphinx-diagram-note {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-reading);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+.sphinx-steps {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.sphinx-steps button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.sphinx-steps button:hover {
+  background: var(--secondary);
+}
+.sphinx-steps button[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.sphinx-step-num {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  opacity: 0.78;
+}
+.sphinx-card {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.sphinx-card h3 {
+  margin-bottom: 6px;
+}
+.sphinx-card p {
+  font-size: 16.5px;
+  margin: 0 0 12px;
+}
+.sphinx-step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.sphinx-step-nav .embodied-caption {
+  margin: 0;
+}
+.sphinx-loop button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.sphinx-loop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 14px 0;
+}
+.sphinx-loop button {
+  height: auto;
+  min-height: 34px;
+  white-space: normal;
+  font-size: 13px;
+}
+.sphinx-loop span {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.sphinx-opening details {
+  margin: 16px 0 0;
+  font: 16px/1.6 var(--font-reading);
+}
+.sphinx-opening summary {
+  cursor: pointer;
+  font: 13.5px/1.5 var(--font-sans);
+  color: var(--muted-foreground);
+}
+.sphinx-next {
+  display: inline-block;
+  margin-top: 12px;
+  text-decoration: underline;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--primary);
+}
+.sphinx-video-fallback {
+  aspect-ratio: 16/10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 20px;
+}
+@media (max-width: 850px) {
+  .sphinx-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .embodied-nav {
   display: flex;
   align-items: center;
@@ -44,18 +227,20 @@
   text-decoration: underline;
 }
 .embodied-page h1 {
-  font-size: 28px;
-  line-height: 1.2;
-  margin: 24px 0 10px;
-  font-weight: 550;
-  letter-spacing: -0.7px;
+  font-family: var(--font-reading);
+  font-size: clamp(28px, 3.2vw, 38px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+  font-weight: 450;
+  letter-spacing: -0.025em;
 }
 .embodied-page h2 {
-  font-size: 21px;
-  line-height: 1.35;
+  font-family: var(--font-reading);
+  font-size: 24px;
+  line-height: 1.25;
   margin: 0 0 10px;
-  font-weight: 550;
-  letter-spacing: -0.3px;
+  font-weight: 450;
+  letter-spacing: -0.02em;
 }
 .embodied-page h3 {
   font-size: 16px;

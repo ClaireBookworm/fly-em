@@ -5,9 +5,11 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ThemeToggle } from '@/components/theme-toggle';
+import { SiteNav } from '@/components/site-nav';
+import { ChapterNext } from '@/components/chapter-next';
 import { useTheme, themeColor } from '@/lib/theme';
 import {
+  ArrowRight,
   ArrowUpRight,
   ChevronRight,
   Download,
@@ -107,6 +109,108 @@ const models = {
       'A passive membrane with excitatory and inhibitory conductances and continuous transmitter release. Reversal potentials 0 / −75 mV, leak −65 mV. This is a simple conductance model, not a reconstruction of T4 dendritic computation.',
   },
 } as const;
+const presets: Record<
+  CircuitKey,
+  {
+    id: string;
+    label: string;
+    tip: string;
+    model: ModelKey;
+    patch: Partial<Settings>;
+  }[]
+> = {
+  heading: [
+    {
+      id: 'default',
+      label: 'Baseline LIF',
+      tip: 'A localized cue drives E-PG columns, shifts at 260 ms, then turns off at 380 ms. Watch whether activity outlasts the cue.',
+      model: 'lif',
+      patch: {},
+    },
+    {
+      id: 'rewired',
+      label: 'Rewire compass',
+      tip: 'Degree-preserving rewiring keeps every neuron’s total input/output count but scrambles compass motifs. Compare the spike raster.',
+      model: 'lif',
+      patch: { wiring: 'rewired' },
+    },
+    {
+      id: 'no-delta7',
+      label: 'Silence Δ7',
+      tip: 'Silencing inhibitory Δ7 neurons removes ring-wide inhibition. Notice how population firing broadens.',
+      model: 'lif',
+      patch: { silencedType: 'Delta7' },
+    },
+    {
+      id: 'graded',
+      label: 'Graded model',
+      tip: 'Continuous membrane release without spikes produces a smooth population voltage map across the 130 compass neurons.',
+      model: 'graded',
+      patch: {},
+    },
+  ],
+  escape: [
+    {
+      id: 'default',
+      label: 'Baseline LIF',
+      tip: 'LC4 and LPLC2 loom inputs ramp onto the Giant Fiber (DNp01). Scrub across 100–450 ms to watch synaptic inputs build.',
+      model: 'lif',
+      patch: {},
+    },
+    {
+      id: 'hh-strong',
+      label: 'Stronger HH loom',
+      tip: 'Default Hodgkin–Huxley stays subthreshold; boosting input drive to 1.6× pushes the Giant Fiber into regenerative Na⁺/K⁺ spikes.',
+      model: 'hh',
+      patch: { drive: 1.6 },
+    },
+    {
+      id: 'no-lc4',
+      label: 'Silence LC4',
+      tip: 'Holding LC4 cells at rest leaves only LPLC2 driving the Giant Fiber. Compare timing and total spike count.',
+      model: 'lif',
+      patch: { silencedType: 'LC4' },
+    },
+    {
+      id: 'shuffled',
+      label: 'Shuffle weights',
+      tip: 'Permutes synapse counts across existing edges while preserving the contact-count distribution.',
+      model: 'lif',
+      patch: { wiring: 'shuffled' },
+    },
+  ],
+  motion: [
+    {
+      id: 'graded',
+      label: 'Graded (biological mode)',
+      tip: 'Real T4/T5 motion neurons signal with graded voltages rather than spikes. Watch smooth depolarization travel across the patch.',
+      model: 'graded',
+      patch: {},
+    },
+    {
+      id: 'default',
+      label: 'Spiking LIF',
+      tip: 'Forcing the same motion patch to use thresholded spikes discretizes the graded response. Compare with the measured T4 voltage on the right.',
+      model: 'lif',
+      patch: {},
+    },
+    {
+      id: 'reverse',
+      label: 'Reverse wave',
+      tip: 'Reverses the traveling pulse order across the soma array so you can compare directional asymmetry.',
+      model: 'graded',
+      patch: { direction: -1 },
+    },
+    {
+      id: 'rewired',
+      label: 'Rewire patch',
+      tip: 'Swaps directed edges while preserving degree counts to test how sensitive this extract is to exact wiring.',
+      model: 'graded',
+      patch: { wiring: 'rewired' },
+    },
+  ],
+};
+
 const format = (n: number) => n.toLocaleString('en-US');
 function Control({
   label,
@@ -159,8 +263,9 @@ export default function Observatory() {
     [results, setResults] = useState<Partial<Record<ModelKey, Result>>>({}),
     [busy, setBusy] = useState(true),
     [simError, setSimError] = useState(''),
-    [cursor, setCursor] = useState(0),
-    [playing, setPlaying] = useState(false);
+    [cursor, setCursor] = useState(600),
+    [playing, setPlaying] = useState(false),
+    [activePreset, setActivePreset] = useState('default');
   const meta = {
       ...circuits[key],
       color: themeColor(circuits[key].color, theme),
@@ -228,8 +333,9 @@ export default function Observatory() {
         ),
       ),
     );
-    setCursor(0);
+    setCursor(600);
     setPlaying(false);
+    setActivePreset('default');
   }, [key, circuit]);
   useEffect(() => {
     if (!circuit) return;
@@ -247,7 +353,7 @@ export default function Observatory() {
         setResults({});
       } else setResults(e.data.results);
       setBusy(false);
-      setCursor(0);
+      setCursor(600);
     };
     worker.onerror = () => {
       setSimError(
@@ -358,13 +464,26 @@ export default function Observatory() {
     () => (circuit ? prepareEdges(circuit, settings) : []),
     [circuit, settings],
   );
-  const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
+  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => {
+    setActivePreset('');
     setSettings((p) => ({ ...p, [k]: v }));
+  };
   const choose = (k: CircuitKey) => {
     setKey(k);
     setSettings(defaults);
+    setModel(k === 'motion' ? 'graded' : 'lif');
+    setActivePreset(k === 'motion' ? 'graded' : 'default');
     setPanel('experiment');
   };
+  const applyPreset = (preset: (typeof presets)[CircuitKey][number]) => {
+    setModel(preset.model);
+    setSettings({ ...defaults, ...preset.patch });
+    setActivePreset(preset.id);
+    setPlaying(false);
+  };
+  const currentTip =
+    presets[key].find((p) => p.id === activePreset)?.tip ??
+    presets[key][0].tip;
   const node = circuit?.nodes[selected];
   const peers = useMemo(
     () =>
@@ -421,39 +540,19 @@ export default function Observatory() {
       className="observatory"
       style={{ '--circuit': meta.color } as React.CSSProperties}
     >
-      <header className="topbar">
-        <a className="brand" href="/">
-          FLY<span>/</span>EM{' '}
-          <span className="brand-sub">CIRCUIT OBSERVATORY</span>
-        </a>
-        <div className="header-right">
-          <ThemeToggle />
-          <a href="/games/garden" className="notebook-link">
-            Play with circuits <ArrowUpRight size={15} />
-          </a>
-          <a href="/learn" className="notebook-link">
-            How neuron models work <ArrowUpRight size={15} />
-          </a>
-          <a href="/embodied" className="notebook-link">
-            Vision & movement <ArrowUpRight size={15} />
-          </a>
-          <span className="dataset-mark">
-            <i />
-            MaleCNS v1.0
-          </span>
-          <a href="#methods" className="source-link">
-            Data & assumptions <ArrowUpRight size={15} />
-          </a>
-        </div>
-      </header>
+      <SiteNav active="observatory" />
       <div className="workspace">
         <aside className="rail">
           <div className="rail-intro">
-            <h1>Fly circuits</h1>
+            <span className="eyebrow">Connectome Lab</span>
+            <h1>Three fly circuits</h1>
             <p>
-              Explore real anatomy. Change the model. Compare with measured
-              biology.
+              Real MaleCNS anatomy, three neuron models, and living fly
+              recordings side by side.
             </p>
+            <a href="/" className="rail-onboard">
+              Read the guided Essay first <ArrowRight size={13} />
+            </a>
           </div>
           <div className="circuit-menu" aria-label="Choose circuit">
             {(Object.keys(circuits) as CircuitKey[]).map((k) => (
@@ -478,28 +577,28 @@ export default function Observatory() {
             ))}
           </div>
           <div className="rail-fact">
-            <span className="eyebrow">The anatomical substrate</span>
+            <span className="eyebrow">MaleCNS v1.0</span>
             <strong>166,700</strong>
-            <span>neurons in the published male CNS inventory</span>
+            <span>reconstructed neurons in the male CNS release</span>
             <p>
-              This view samples the brain and nerve cord. Only the selected
-              circuit is modeled.
+              This view samples the whole brain and nerve cord; only the
+              selected circuit is simulated.
             </p>
             <a
               href="https://male-cns.janelia.org/"
               target="_blank"
               rel="noreferrer"
             >
-              Explore the full release <ArrowUpRight size={14} />
+              MaleCNS release <ArrowUpRight size={14} />
             </a>
           </div>
           <div className="rail-foot">
-            <FlaskConical size={17} />
-            <span>
-              A model comparison lab.
+            <FlaskConical size={16} />
+            <a href="#methods">
+              Model comparison lab
               <br />
-              No claim of fly emulation.
-            </span>
+              Read data &amp; assumptions ↓
+            </a>
           </div>
         </aside>
         <main>
@@ -590,14 +689,33 @@ export default function Observatory() {
                   className="quiet-button"
                   onClick={() => {
                     setSettings(defaults);
-                    setModel('lif');
-                    setCursor(0);
+                    setModel(key === 'motion' ? 'graded' : 'lif');
+                    setActivePreset(key === 'motion' ? 'graded' : 'default');
+                    setCursor(600);
                     setPlaying(false);
                   }}
                 >
                   <RotateCcw size={14} />
                   Reset experiment
                 </button>
+              </div>
+              <div className="experiment-guide">
+                <div className="experiment-guide-copy">
+                  <strong>Try an experiment</strong>
+                  <span>{currentTip}</span>
+                </div>
+                <div className="experiment-presets" aria-label="Guided presets">
+                  {presets[key].map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`preset-chip ${activePreset === preset.id ? 'is-active' : ''}`}
+                      onClick={() => applyPreset(preset)}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="lab-grid">
                 <section className="simulation-card">
@@ -616,7 +734,10 @@ export default function Observatory() {
                   </div>
                   <Tabs
                     value={model}
-                    onValueChange={(m) => setModel(m as ModelKey)}
+                    onValueChange={(m) => {
+                      setActivePreset('');
+                      setModel(m as ModelKey);
+                    }}
                   >
                     <TabsList className="model-tabs">
                       {(Object.keys(models) as ModelKey[]).map((m) => (
@@ -629,14 +750,11 @@ export default function Observatory() {
                   <div className="model-caption">
                     <strong>{models[model].tag}</strong>
                     <span>
-                      Unfitted model · {circuit.nodes.length} single-compartment
-                      neurons
+                      {circuit.nodes.length} single-compartment neurons ·
+                      unfitted parameters ·{' '}
+                      <a href="/learn">how these models work</a>
                     </span>
                   </div>
-                  <a href="/learn" className="model-learn-link">
-                    See LIF & Hodgkin–Huxley explained with animations{' '}
-                    <ArrowUpRight size={14} />
-                  </a>
                   {simError ? (
                     <p className="error-card" role="alert">
                       {simError}
@@ -725,28 +843,25 @@ export default function Observatory() {
                     </button>
                   </div>
                   <div className="playback-explanation">
-                    <span>Play reveals a computed run, about 20× slower.</span>
+                    <span>
+                      Press Play to animate the 600 ms run (~20× slower) and
+                      watch somas light up above.
+                    </span>
                     <button
                       onClick={() => {
                         setPlaying(false);
                         setCursor(cursor === 600 ? 0 : 600);
                       }}
                     >
-                      {cursor === 600 ? 'Back to start' : 'Show complete run'}
+                      {cursor === 600 ? 'Rewind to 0 ms' : 'Show complete run'}
                     </button>
                   </div>
                   {model === 'lif' && (
                     <p className="annotation">
-                      Tall ticks in this voltage trace mark LIF spike events at
-                      an artificial +30 mV; the cell readout above shows its
-                      actual model voltage.
+                      Vertical ticks at +30 mV mark LIF threshold crossings; the
+                      cell readout above shows the underlying membrane voltage.
                     </p>
                   )}
-                  <p className="annotation">
-                    Anatomical contacts constrain this model. Membrane
-                    parameters, stimulus mapping and contact-to-conductance
-                    conversion are assumptions.
-                  </p>
                   <div className="controls-grid">
                     <Control
                       label="Input drive"
@@ -765,10 +880,6 @@ export default function Observatory() {
                   </div>
                   <p className="stimulus-note">
                     <GlossaryText text={meta.stimulus} />
-                  </p>
-                  <p className="annotation">
-                    Input drive scales the imposed stimulus. Synaptic coupling
-                    scales the influence of other modeled neurons.
                   </p>
                   <button
                     className="quiet-button reverse"
@@ -1136,7 +1247,19 @@ export default function Observatory() {
               </section>
             </>
           )}
-          <footer className="page-footer">
+              <ChapterNext
+                previous={{ label: 'Wiring Test', href: '/games/wiring' }}
+                secondary={{ label: 'Back to the Essay', href: '/' }}
+                next={{
+                  kicker: 'Companion Explorer · Embodied Fly',
+                  title: 'From seeing to moving',
+                  summary:
+                    'Step out of an isolated brain circuit to follow visual input through optic-lobe cells, flight motor neurons, and the physical assumptions between spikes and a moving wing.',
+                  href: '/embodied',
+                  label: 'Open Embodied Fly',
+                }}
+              />
+              <footer className="page-footer">
             <span>
               FLY/EM · An experiment in connecting structure to function
             </span>

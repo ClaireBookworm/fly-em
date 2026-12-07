@@ -41,7 +41,7 @@ export function TracePlot({
   const W = 640,
     H = height,
     left = 48,
-    right = 18,
+    right = 34,
     top = 22,
     bottom = 34;
   const all = lines.flatMap((l) =>
@@ -102,7 +102,12 @@ export function TracePlot({
         {[0, 0.25, 0.5, 0.75, 1].map((f) => {
           const i = Math.round(f * (time.length - 1));
           return (
-            <text key={f} x={x(i)} y={H - 12} textAnchor="middle">
+            <text
+              key={f}
+              x={x(i)}
+              y={H - 12}
+              textAnchor={f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}
+            >
               {time[i].toFixed(timeUnit === 's' ? 1 : 0)}
             </text>
           );
@@ -110,7 +115,7 @@ export function TracePlot({
         <text x={7} y={13}>
           {unit}
         </text>
-        <text x={W - 7} y={H - 12} textAnchor="end">
+        <text x={W - right + 8} y={H - 12} textAnchor="start">
           {timeUnit}
         </text>
         {reference && (
@@ -155,11 +160,25 @@ export function TracePlot({
                 fill={l.color + '20'}
               />
             )}
+            {revealTo != null && revealTo < l.values.length - 1 && (
+              <path
+                d={l.values
+                  .map(
+                    (v, i) =>
+                      `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`,
+                  )
+                  .join(' ')}
+                fill="none"
+                stroke={l.color}
+                strokeOpacity="0.18"
+                strokeWidth="1.2"
+              />
+            )}
             {revealTo != null && (
               <circle
-                cx={x(revealTo)}
-                cy={y(l.values[revealTo])}
-                r="3"
+                cx={x(Math.min(revealTo, l.values.length - 1))}
+                cy={y(l.values[Math.min(revealTo, l.values.length - 1)])}
+                r="3.5"
                 fill={l.color}
               />
             )}
@@ -173,7 +192,7 @@ export function TracePlot({
                 .join(' ')}
               fill="none"
               stroke={l.color}
-              strokeWidth="1.7"
+              strokeWidth="1.85"
             />
           </g>
         ))}
@@ -245,13 +264,27 @@ export function Heatmap({
           hi = Math.max(hi, v);
         }
     const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+    const darkPeak = [
+      Math.max(12, Math.round(rgb[0] * 0.42)),
+      Math.max(18, Math.round(rgb[1] * 0.48)),
+      Math.max(16, Math.round(rgb[2] * 0.48)),
+    ];
+    const lightBase = [247, 244, 236];
+    const darkBase = [16, 25, 20];
     rows.forEach((r, j) =>
       r.forEach((v, i) => {
-        const f = Math.max(0, Math.min(1, (v - lo) / (hi - lo || 1)));
+        const raw = Math.max(0, Math.min(1, (v - lo) / (hi - lo || 1)));
+        const f = Math.pow(raw, theme === 'light' ? 0.78 : 0.9);
         const at = (j * w + i) * 4;
         for (let k = 0; k < 3; k++) {
-          const base = theme === 'light' ? [245, 239, 223][k] : 12;
-          im.data[at + k] = base + (rgb[k] - base) * f;
+          if (theme === 'light') {
+            im.data[at + k] =
+              f < 0.65
+                ? lightBase[k] + (rgb[k] - lightBase[k]) * (f / 0.65)
+                : rgb[k] + (darkPeak[k] - rgb[k]) * ((f - 0.65) / 0.35);
+          } else {
+            im.data[at + k] = darkBase[k] + (rgb[k] - darkBase[k]) * f;
+          }
         }
         im.data[at + 3] = 255;
       }),

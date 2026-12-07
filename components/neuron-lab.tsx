@@ -3,10 +3,10 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ThemeToggle } from '@/components/theme-toggle';
+import { SiteNav } from '@/components/site-nav';
+import { ChapterNext } from '@/components/chapter-next';
 import { useTheme, themeColor } from '@/lib/theme';
 import {
-  ArrowLeft,
   ArrowRight,
   Download,
   Pause,
@@ -126,14 +126,14 @@ function Membrane({
     voltage = result.voltage[0][cursor];
   const branches = hh
     ? [
-        { key: 'capacitance', label: 'C', x: 70 },
-        { key: 'leak', label: 'Leak', x: 190 },
-        { key: 'sodium', label: 'Na⁺', x: 310 },
-        { key: 'potassium', label: 'K⁺', x: 430 },
+        { key: 'capacitance', label: 'C', sub: '', x: 112 },
+        { key: 'leak', label: 'Leak', sub: 'L', x: 222 },
+        { key: 'sodium', label: 'Na⁺', sub: 'Na', x: 332 },
+        { key: 'potassium', label: 'K⁺', sub: 'K', x: 442 },
       ]
     : [
-        { key: 'capacitance', label: 'C', x: 160 },
-        { key: 'leak', label: 'Leak', x: 340 },
+        { key: 'capacitance', label: 'C', sub: '', x: 185 },
+        { key: 'leak', label: 'Leak', sub: 'L', x: 365 },
       ];
   const active = hh
     ? voltage > 0
@@ -156,30 +156,36 @@ function Membrane({
         </span>
       </div>
       <svg
-        viewBox="0 0 500 205"
+        viewBox="0 0 510 226"
         aria-label={`${hh ? 'Hodgkin–Huxley' : 'LIF'} equivalent electrical circuit. Membrane voltage ${voltage.toFixed(1)} millivolts.`}
       >
         <title>Parallel membrane capacitance and ion conductances</title>
         <path
-          d="M35 42 H465 M35 170 H465"
+          d="M54 50 H478 M54 176 H478"
           fill="none"
           stroke={ink('#586c5e')}
           strokeWidth="2"
         />
-        <text x="35" y="24">
+        <text x="54" y="20">
           Inside · V
         </text>
-        <text x="35" y="197">
+        <text x="54" y="216">
           Outside · 0 mV reference
         </text>
         <g
           stroke={term === 'input' ? ink('#e9d99b') : ink('#6e8775')}
           fill="none"
         >
-          <path d="M35 42V89 M35 119V170" />
-          <circle cx="35" cy="104" r="15" />
-          <path d="M35 113V96 M30 101L35 96L40 101" />
-          <text x="17" y="78" stroke="none" fill={ink('#c1cda7')}>
+          <path d="M54 50V97 M54 127V176" />
+          <circle cx="54" cy="112" r="15" />
+          <path d="M54 121V104 M49 109L54 104L59 109" />
+          <text
+            x="32"
+            y="116"
+            textAnchor="end"
+            stroke="none"
+            fill={ink('#c1cda7')}
+          >
             Iext
           </text>
         </g>
@@ -202,7 +208,7 @@ function Membrane({
                 ? result.currents.potassium[cursor]
                 : result.currents.leak[cursor];
           const frac = (result.time[cursor] * 0.11) % 1,
-            flowY = current >= 0 ? 62 + frac * 72 : 134 - frac * 72;
+            flowY = current >= 0 ? 70 + frac * 70 : 140 - frac * 70;
           return (
             <g
               key={b.key}
@@ -213,36 +219,39 @@ function Membrane({
               <path
                 d={
                   b.key === 'capacitance'
-                    ? `M${b.x} 42 V79 M${b.x} 126 V170`
-                    : `M${b.x} 42 V79 M${b.x} 126 V138 M${b.x} 146 V170`
+                    ? `M${b.x} 50 V87 M${b.x} 134 V176`
+                    : `M${b.x} 50 V84 M${b.x} 131 V144 M${b.x} 152 V176`
                 }
               />
               {b.key === 'capacitance' ? (
                 <>
                   <path
-                    d={`M${b.x - 17} 91 H${b.x + 17} M${b.x - 17} 108 H${b.x + 17} M${b.x} 79 V91 M${b.x} 108 V126`}
+                    d={`M${b.x - 16} 98 H${b.x + 16} M${b.x - 16} 114 H${b.x + 16} M${b.x} 87 V98 M${b.x} 114 V134`}
                   />
-                  <text x={b.x + 23} y="106" fill={color} stroke="none">
+                  <text x={b.x + 22} y="112" fill={color} stroke="none">
                     C
                   </text>
                 </>
               ) : (
                 <>
-                  <rect x={b.x - 12} y="79" width="24" height="35" rx="3" />
+                  <rect x={b.x - 12} y="84" width="24" height="35" rx="3" />
                   <path
-                    d={`M${b.x} 114 V126 M${b.x - 13} 138 H${b.x + 13} M${b.x - 7} 146 H${b.x + 7}`}
+                    d={`M${b.x} 119 V131 M${b.x - 13} 144 H${b.x + 13} M${b.x - 7} 152 H${b.x + 7}`}
                   />
                   <text
                     x={b.x}
-                    y="65"
+                    y="38"
                     textAnchor="middle"
                     fill={color}
                     stroke="none"
                   >
                     {b.label}
                   </text>
-                  <text x={b.x + 19} y="147" fill={color} stroke="none">
+                  <text x={b.x + 18} y="152" fill={color} stroke="none">
                     E
+                    <tspan dy="3" fontSize="9">
+                      {b.sub}
+                    </tspan>
                   </text>
                   {Math.abs(current) > 0.05 && (
                     <circle
@@ -255,7 +264,7 @@ function Membrane({
                   )}
                   <text
                     x={b.x}
-                    y="187"
+                    y="194"
                     fill={color}
                     stroke="none"
                     textAnchor="middle"
@@ -705,24 +714,11 @@ export default function NeuronLab() {
   };
   return (
     <div className="learn-page">
-      <header className="topbar">
-        <a className="brand" href="/">
-          FLY<span>/</span>EM <span className="brand-sub">MODEL NOTEBOOK</span>
-        </a>
-        <nav className="learn-nav" aria-label="Notebook sections">
-          <ThemeToggle />
-          <a href="#membrane">The neuron</a>
-          <a href="#circuits">The circuit</a>
-          <a href="#comparison">The evidence</a>
-          <a href="/explore" className="learn-back">
-            <ArrowLeft size={14} /> Observatory
-          </a>
-        </nav>
-      </header>
+      <SiteNav active="lab" />
       <main className="learn-main">
         <section className="learn-intro">
           <div>
-            <span className="eyebrow">An interactive field guide · 01—03</span>
+            <span className="eyebrow">Neuron Workbench · Reference Lab</span>
             <h1>
               How does wiring
               <br />
@@ -730,9 +726,15 @@ export default function NeuronLab() {
             </h1>
             <p>
               A graph says who can influence whom. Neuron equations, synapses
-              and inputs determine what happens over time. Build that picture
-              here, from one membrane to two interacting circuits.
+              and inputs determine what happens over time. Inspect LIF and
+              Hodgkin–Huxley side by side with full parameter controls and JSON
+              export.
             </p>
+            <nav className="learn-subnav" aria-label="Notebook sections">
+              <a href="#membrane">01 Single membrane</a>
+              <a href="#circuits">02 Small circuits</a>
+              <a href="#comparison">03 Validation criteria</a>
+            </nav>
           </div>
           <aside>
             <span className="eyebrow">What you are watching</span>
@@ -1451,10 +1453,18 @@ export default function NeuronLab() {
             a useful control only when the task, input, readout and fitting
             budget stay matched.
           </p>
-          <a href="/explore" className="learn-return">
-            Return to the connectome and experimental panels{' '}
-            <ArrowRight size={17} />
-          </a>
+          <ChapterNext
+            previous={{ label: 'One Neuron', href: '/learn' }}
+            secondary={{ label: 'Back to the Essay', href: '/' }}
+            next={{
+              kicker: 'Full Workbench · Connectome Lab',
+              title: 'Compare these models on real fly anatomy',
+              summary:
+                'Take LIF, Hodgkin–Huxley, and graded conductance into reconstructed MaleCNS circuits alongside living fly recordings.',
+              href: '/explore',
+              label: 'Open Connectome Lab',
+            }}
+          />
         </section>
         <footer className="learn-sources">
           <div>

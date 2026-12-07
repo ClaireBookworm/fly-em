@@ -3,7 +3,7 @@ import '../games.css';
 export const metadata = {
   title: 'Which wiring did the work? · Fly/EM',
   description:
-    'Train and compare an anatomical reservoir, a scrambled reservoir and an input-only classifier.',
+    'Teach three systems to classify leftward and rightward motion, then test whether fly wiring contributes to their answers.',
 };
 export default function Page() {
   return <WiringGame />;

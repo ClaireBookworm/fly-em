@@ -12,32 +12,11 @@ import {
   PopoverTitle,
   PopoverDescription,
 } from '@/components/ui/popover';
-import { ThemeToggle } from '@/components/theme-toggle';
+import { SiteNav } from '@/components/site-nav';
 import { advanceGameTime, gameSampleIndex } from '@/lib/game-playback';
 
 export function GameNav({ active }: { active: string }) {
-  return (
-    <nav className="game-nav" aria-label="Games">
-      <a href="/">fly/em · lab</a>
-      <div>
-        {[
-          ['garden', 'Circuit garden'],
-          ['wiring', 'Which wiring?'],
-          ['faces', 'Face code'],
-        ].map(([id, label]) => (
-          <a
-            key={id}
-            aria-current={active === id ? 'page' : undefined}
-            href={`/games/${id}`}
-          >
-            {label}
-          </a>
-        ))}
-        <a href="/embodied">Emulation</a>
-        <ThemeToggle />
-      </div>
-    </nav>
-  );
+  return <SiteNav active={active === 'wiring' ? 'wiring' : 'garden'} />;
 }
 export function Explain({
   title,

@@ -15,10 +15,10 @@ import { CircuitDiagram, NetworkRaster } from '@/components/neuron-lab';
 import { TracePlot } from '@/components/science-plots';
 import { useTheme, themeColor } from '@/lib/theme';
 import { neuronStory as copy } from '@/content/neuron-story';
+import { ChapterNext } from '@/components/chapter-next';
 import {
   Chapter,
   StoryHeader,
-  StoryNext,
   StoryFooter,
   StoryControl,
   StoryPlayback,
@@ -537,11 +537,19 @@ export default function NeuronStory() {
             </LessonCopy>
           </div>
         </section>
-        <StoryNext
-          title="What happens when the wiring is real?"
-          text="Take these choices into reconstructed fly circuits. Explore how the neuron model, synapses and external input change the activity of the same connected cells."
-          href="/"
-          label="Explore the fly connectome"
+        <ChapterNext
+          secondary={{
+            label: 'Inspect full equations in Workbench',
+            href: '/lab',
+          }}
+          next={{
+            kicker: 'Chapter 02 · Small circuits',
+            title: 'Build a circuit and send it a pulse',
+            summary:
+              'Wire excitatory and inhibitory LIF neurons together in an interactive sandbox, test loops and brakes, and compare against real cortical neurons grown in a dish.',
+            href: '/games/garden',
+            label: 'Continue to Circuit garden',
+          }}
         />
         <div className="essay-source-note">
           <a

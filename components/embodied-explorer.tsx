@@ -3,14 +3,15 @@
 /* SVG scientific plots need role=img; native form controls are wrapped by the installed component. */
 /* oxlint-disable react/react-compiler, jsx-a11y/prefer-tag-over-role */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Pause, Play } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import {
   NativeSelect,
   NativeSelectOption,
 } from '@/components/ui/native-select';
-import { ThemeToggle } from '@/components/theme-toggle';
+import { SiteNav } from '@/components/site-nav';
+import { ChapterNext } from '@/components/chapter-next';
 import DigitalSphinx from '@/components/digital-sphinx';
 import {
   muscleReadout,
@@ -336,9 +337,9 @@ function HexField({
                   : 'var(--ink-cool)'
                 : `rgb(${Math.round(Math.max(0, Math.min(1, value)) * 255)} ${Math.round(Math.max(0, Math.min(1, value)) * 255)} ${Math.round(Math.max(0, Math.min(1, value)) * 255)})`
             }
-            fillOpacity={signed ? 0.08 + 0.9 * magnitude : 1}
-            stroke={selected === i ? 'var(--foreground)' : 'none'}
-            strokeWidth={2}
+            fillOpacity={signed ? 0.14 + 0.86 * magnitude : 1}
+            stroke={selected === i ? 'var(--foreground)' : 'var(--border)'}
+            strokeWidth={selected === i ? 2 : 0.65}
             role={onSelect ? 'button' : undefined}
             tabIndex={onSelect && selected === i ? 0 : undefined}
             aria-label={
@@ -1283,27 +1284,29 @@ function WingInspector() {
 
 export default function EmbodiedExplorer() {
   return (
-    <main className="embodied-page">
-      <nav className="embodied-nav" aria-label="Explorable navigation">
-        <a href="/">
-          <ArrowLeft size={14} style={{ display: 'inline' }} /> Compact lab
-        </a>
-        <div>
-          <a href="/games/garden">Games</a>
-          <a href="#sphinx">Emulation</a>
-          <a href="#vision">Visual input</a>
-          <a href="#motor">Motor neurons & wings</a>
-          <a href="#boundaries">What is missing?</a>
-          <ThemeToggle />
-        </div>
-      </nav>
-      <h1>From seeing to moving</h1>
-      <p className="embodied-intro">
-        A moving fly on a screen can hide several different models. Here you can
-        open up the visual response, inspect individual cells, and follow the
-        extra assumptions needed to turn motor activity into movement.
-      </p>
-      <DigitalSphinx />
+    <>
+      <SiteNav active="embodied" />
+      <main className="embodied-page">
+        <header className="embodied-header">
+          <span className="embodied-chapter-kicker">
+            Companion Explorer · Sensorimotor Loop
+          </span>
+          <h1>From seeing to moving</h1>
+          <p className="embodied-intro">
+            Walking animations can hide almost anything under the hood. Open up
+            an embodied simulation piece by piece — from a worm-brain walking
+            paradox to FlyVis compound-eye cells and the five motor neurons that
+            pace a fruit fly’s wings.
+          </p>
+          <nav className="embodied-toc" aria-label="On this page">
+            <span>Jump to:</span>
+            <a href="#sphinx">1. Digital Sphinx</a>
+            <a href="#vision">2. Visual input</a>
+            <a href="#motor">3. Motor neurons &amp; wings</a>
+            <a href="#boundaries">4. What is missing?</a>
+          </nav>
+        </header>
+        <DigitalSphinx />
       <section className="embodied-section" id="vision">
         <h2>What does the fly’s eye send to the brain?</h2>
         <p>
@@ -1515,6 +1518,19 @@ export default function EmbodiedExplorer() {
           they do not form a validated end-to-end emulation of a fly.
         </p>
       </section>
+      <ChapterNext
+        previous={{ label: 'Connectome Lab', href: '/explore' }}
+        secondary={{ label: 'Back to the main Essay', href: '/' }}
+        next={{
+          kicker: 'Deep-dive reference · Equations',
+          title: 'Inspect every equation and parameter',
+          summary:
+            'Open the side-by-side single-neuron and small-circuit workbench to explore LIF and Hodgkin–Huxley gates, currents, and full JSON exports.',
+          href: '/lab',
+          label: 'Open Equation Workbench',
+        }}
+      />
     </main>
+    </>
   );
 }

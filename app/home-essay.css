@@ -1,0 +1,950 @@
+/* Flagship interactive essay — botanical scientific monograph aesthetic */
+.home-essay {
+  background: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+}
+
+.home-essay main {
+  padding: 0;
+}
+
+/* ================================================================
+   Hero: Dark Botanical Plate + Live 3D MaleCNS Fly Brain
+   ================================================================ */
+.hero-plate {
+  background: #0d1d18;
+  color: #f4efe2;
+  border-bottom: 1px solid #21362e;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-plate-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 52px 32px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 36px;
+  align-items: center;
+  min-height: min(760px, calc(100svh - 58px));
+}
+
+.hero-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e4a973;
+  margin-bottom: 18px;
+}
+
+.hero-copy h1 {
+  font-family: var(--font-reading);
+  font-weight: 400;
+  font-size: clamp(36px, 4.3vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #f8f4e8;
+  margin: 0 0 22px;
+}
+
+.hero-copy h1 em {
+  font-style: italic;
+  color: #c5e88e;
+}
+
+.hero-lead {
+  font-family: var(--font-reading);
+  font-size: 19px;
+  line-height: 1.62;
+  color: #c8d5ca;
+  max-width: 520px;
+  margin: 0 0 28px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.hero-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 6px;
+  background: #c5e88e;
+  color: #0e1e13 !important;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero-btn-primary:hover {
+  background: #d7f2a8;
+}
+
+.hero-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 16px;
+  border-radius: 6px;
+  border: 1px solid #355044;
+  color: #e2ebe3 !important;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.hero-btn-ghost:hover {
+  background: #172d25;
+  border-color: #537867;
+}
+
+.hero-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 22px;
+  border-top: 1px solid #21372e;
+}
+
+.hero-facts div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-facts strong {
+  font-family: var(--font-reading);
+  font-size: 24px;
+  font-weight: 500;
+  color: #f4efe2;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-facts span {
+  font-size: 12px;
+  color: #93aa9d;
+}
+
+.hero-canvas-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #22382f;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 45%, #163026 0%, #0b1814 78%);
+  overflow: hidden;
+}
+
+.hero-canvas-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #1d3129;
+  font-size: 12px;
+  color: #9bb1a3;
+  flex-wrap: wrap;
+}
+
+.hero-circuit-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hero-circuit-pills button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #2d473c;
+  background: transparent;
+  color: #b7c8bc;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.hero-circuit-pills button:hover {
+  border-color: #547a68;
+  color: #f3efe2;
+}
+
+.hero-circuit-pills button.is-active {
+  background: #203c30;
+  border-color: var(--pill-color, #c5e88e);
+  color: var(--pill-color, #c5e88e);
+}
+
+.hero-brain-canvas {
+  display: block;
+  width: 100%;
+  height: 430px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.hero-brain-canvas:active {
+  cursor: grabbing;
+}
+
+.hero-canvas-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid #1d3129;
+  font-size: 12px;
+  color: #8fa698;
+}
+
+/* ================================================================
+   Editorial Prose Column & Acts
+   ================================================================ */
+.essay-act {
+  padding: 76px 24px 0;
+  scroll-margin-top: 64px;
+}
+
+.prose-col {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.act-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-warm);
+  margin-bottom: 10px;
+}
+
+.prose-col h2 {
+  font-family: var(--font-reading);
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 450;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  color: var(--foreground);
+}
+
+.prose-col h3 {
+  font-family: var(--font-reading);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 34px 0 12px;
+  color: var(--foreground);
+}
+
+.prose-col p {
+  font-family: var(--font-reading);
+  font-size: 19px;
+  line-height: 1.72;
+  color: var(--foreground);
+  margin: 0 0 18px;
+  text-wrap: pretty;
+}
+
+.prose-col p.lede {
+  font-size: 20.5px;
+  color: var(--ink-strong);
+}
+
+.prose-col a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-aside {
+  margin: 26px 0;
+  padding: 16px 20px;
+  border-left: 3px solid var(--ink-warm);
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 6px 6px 0;
+}
+
+.prose-aside strong {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-warm);
+  margin-bottom: 6px;
+}
+
+.prose-aside p {
+  font-size: 16.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ================================================================
+   Breakout Interactive Stages
+   ================================================================ */
+.stage-card {
+  max-width: 1080px;
+  margin: 32px auto 36px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 20px var(--shadow);
+  overflow: hidden;
+}
+
+.stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-cool);
+}
+
+.stage-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.stage-sub {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.stage-body {
+  padding: 24px 22px;
+}
+
+.stage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-cool);
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.stage-foot a {
+  color: var(--primary);
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ================================================================
+   Act I: Inline Blind Wiring Twist
+   ================================================================ */
+.twist-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.twist-movie-svg {
+  width: 100%;
+  display: block;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.twist-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.twist-models {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.twist-model-card {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.twist-model-card:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--accent);
+}
+
+.twist-model-card.is-picked {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+
+.twist-model-card.is-fly {
+  border-color: var(--ink-warm);
+  box-shadow: 0 0 0 1px var(--ink-warm);
+}
+
+.twist-model-card strong {
+  font-size: 14px;
+  color: var(--foreground);
+}
+
+.twist-model-score {
+  font-family: var(--font-reading);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.twist-model-label {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.twist-reveal {
+  padding: 16px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-cool);
+}
+
+.twist-reveal h4 {
+  font-family: var(--font-reading);
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 8px;
+  color: var(--foreground);
+}
+
+.twist-reveal p {
+  font-family: var(--font-reading);
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0 0 12px;
+}
+
+.twist-ablation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.twist-ablation-result {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* ================================================================
+   Act II: Real Neuron Spike vs Live Model
+   ================================================================ */
+.neuron-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.neuron-panel {
+  padding: 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+.neuron-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.neuron-panel h4 {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.neuron-photo-strip {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.neuron-photo-strip img {
+  width: 112px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+}
+
+.neuron-photo-strip p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.model-pill-row {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  gap: 3px;
+}
+
+.model-pill-row button {
+  padding: 5px 11px;
+  border-radius: 5px;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.model-pill-row button.is-active {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px var(--shadow);
+}
+
+.neuron-slider-row {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 14px;
+}
+
+.neuron-slider-item {
+  display: grid;
+  gap: 8px;
+}
+
+.neuron-slider-item label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--foreground);
+}
+
+.neuron-slider-item output {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--primary);
+}
+
+.spike-verdict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 13px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.spike-verdict strong {
+  color: var(--primary);
+}
+
+/* ================================================================
+   Act III: Live 3-Circuit Fly Connectome Explorer
+   ================================================================ */
+.fly-circuit-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.fly-circuit-tab {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fly-circuit-tab:hover {
+  border-color: var(--line-strong);
+}
+
+.fly-circuit-tab.is-active {
+  background: var(--card);
+  border-color: var(--tab-accent, var(--primary));
+  box-shadow: 0 0 0 1px var(--tab-accent, var(--primary));
+}
+
+.fly-circuit-tab strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.fly-circuit-tab span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.fly-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.fly-anatomy-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.fly-anatomy-box .atlas-canvas {
+  height: 360px;
+}
+
+.stimulus-visual-bar {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.stimulus-visual-svg {
+  width: 88px;
+  height: 58px;
+  display: block;
+  border-radius: 5px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+}
+
+.stimulus-visual-copy strong {
+  display: block;
+  font-size: 13px;
+  color: var(--foreground);
+  margin-bottom: 2px;
+}
+
+.stimulus-visual-copy span {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  line-height: 1.45;
+  display: block;
+}
+
+.fly-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.fly-compare-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--surface-cool);
+  border: 1px solid var(--border);
+}
+
+.fly-compare-box h5 {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted-foreground);
+  margin: 0 0 8px;
+}
+
+/* ================================================================
+   Act IV: Embodied Fly Local Video + 5-Link Gap Chain
+   ================================================================ */
+.embodied-preview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.observer-frame {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #141c18;
+}
+
+.observer-frame video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.observer-caption {
+  padding: 10px 14px;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gap-chain-list {
+  display: grid;
+  gap: 7px;
+}
+
+.gap-link-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gap-link-btn:hover {
+  background: var(--secondary);
+}
+
+.gap-link-btn.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.gap-link-btn strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.gap-link-btn span {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  opacity: 0.8;
+}
+
+.gap-detail-card {
+  margin-top: 12px;
+  padding: 15px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-cool);
+}
+
+.gap-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.gap-detail-col {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.gap-detail-col small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+  margin-bottom: 5px;
+}
+
+.gap-detail-col p {
+  font-family: var(--font-reading);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ================================================================
+   Closing & Dig Deeper Lab Index
+   ================================================================ */
+.closing-section {
+  padding: 72px 24px 80px;
+}
+
+.lab-index-grid {
+  max-width: 1080px;
+  margin: 40px auto 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lab-index-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  text-decoration: none;
+  color: var(--foreground);
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.lab-index-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.lab-index-card small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-warm);
+}
+
+.lab-index-card h3 {
+  font-family: var(--font-reading);
+  font-size: 21px;
+  font-weight: 500;
+  margin: 6px 0 8px;
+  line-height: 1.2;
+}
+
+.lab-index-card p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.lab-index-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.essay-colophon {
+  max-width: 1080px;
+  margin: 44px auto 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+
+.essay-colophon a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 960px) {
+  .hero-plate-inner,
+  .twist-grid,
+  .neuron-split,
+  .fly-stage-grid,
+  .embodied-preview-grid {
+    grid-template-columns: 1fr;
+  }
+  .lab-index-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fly-circuit-tabs {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-plate-inner {
+    padding: 32px 18px 32px;
+  }
+  .twist-models,
+  .gap-detail-grid,
+  .lab-index-grid {
+    grid-template-columns: 1fr;
+  }
+}

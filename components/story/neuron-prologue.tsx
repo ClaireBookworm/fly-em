@@ -161,11 +161,43 @@ export function NeuronPrologue() {
               })}
             </svg>
           ) : (
-            <p className="prologue-loading">
-              {failed
-                ? 'Reconstruction unavailable. Continue to the recordings below.'
-                : 'Tracing a real neuron…'}
-            </p>
+            <div className="prologue-loading">
+              <svg
+                viewBox="0 0 700 600"
+                aria-hidden="true"
+                className="prologue-placeholder"
+              >
+                <defs>
+                  <radialGradient id="neuron-glow-placeholder">
+                    <stop stopColor="#25483d" />
+                    <stop offset="1" stopColor="#102b27" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle
+                  cx="350"
+                  cy="300"
+                  r="260"
+                  fill="url(#neuron-glow-placeholder)"
+                />
+                {[170, 235].map((r) => (
+                  <circle
+                    key={r}
+                    cx="350"
+                    cy="300"
+                    r={r}
+                    fill="none"
+                    stroke="#d3ddbb"
+                    strokeOpacity=".14"
+                    strokeDasharray="2 9"
+                  />
+                ))}
+              </svg>
+              <span>
+                {failed
+                  ? 'Reconstruction unavailable. Scroll down to inspect the recordings.'
+                  : 'Loading reconstructed E-PG arbor…'}
+              </span>
+            </div>
           )}
           <div className="prologue-art-footer">
             <span>

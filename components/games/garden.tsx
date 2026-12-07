@@ -6,10 +6,11 @@ import {
   gardenEditor,
   gardenHasFeedback,
   initialGarden,
+  type GardenEditor,
 } from '@/lib/garden-editor';
 import { gameSampleIndex } from '@/lib/game-playback';
+import { ChapterNext } from '@/components/chapter-next';
 import GardenNetwork from './garden-network';
-import ResearchMedia from './research-media';
 import {
   Explain,
   GameClock,
@@ -20,6 +21,73 @@ import {
 } from './shared';
 import CultureChallenge from './culture-challenge';
 const names = 'ABCDEFGHIJKL';
+const starterMotifs: {
+  id: string;
+  label: string;
+  state: GardenEditor;
+}[] = [
+  {
+    id: 'single',
+    label: 'Single cell',
+    state: initialGarden,
+  },
+  {
+    id: 'chain',
+    label: '3-cell chain',
+    state: {
+      cells: [
+        { id: 0, kind: 'exc', x: 100, y: 120 },
+        { id: 1, kind: 'exc', x: 295, y: 120 },
+        { id: 2, kind: 'exc', x: 490, y: 120 },
+      ],
+      edges: [
+        { from: 0, to: 1 },
+        { from: 1, to: 2 },
+      ],
+      selected: 0,
+      pulseCell: 0,
+      connecting: null,
+    },
+  },
+  {
+    id: 'loop',
+    label: 'Feedback loop',
+    state: {
+      cells: [
+        { id: 0, kind: 'exc', x: 115, y: 115 },
+        { id: 1, kind: 'exc', x: 310, y: 115 },
+        { id: 2, kind: 'exc', x: 215, y: 255 },
+      ],
+      edges: [
+        { from: 0, to: 1 },
+        { from: 1, to: 2 },
+        { from: 2, to: 0 },
+      ],
+      selected: 0,
+      pulseCell: 0,
+      connecting: null,
+    },
+  },
+  {
+    id: 'brake',
+    label: 'Inhibitory brake',
+    state: {
+      cells: [
+        { id: 0, kind: 'exc', x: 110, y: 120 },
+        { id: 1, kind: 'inh', x: 300, y: 245 },
+        { id: 2, kind: 'exc', x: 475, y: 120 },
+      ],
+      edges: [
+        { from: 0, to: 2 },
+        { from: 0, to: 1 },
+        { from: 1, to: 2 },
+      ],
+      selected: 0,
+      pulseCell: 0,
+      connecting: null,
+    },
+  },
+];
 export default function Garden() {
   const [editor, dispatch] = useReducer(gardenEditor, initialGarden);
   const { cells, edges, selected, connecting, pulseCell } = editor;
@@ -66,36 +134,70 @@ export default function Garden() {
     );
   };
   const reached = run.spikes.filter((s) => s.some((v) => v <= t)).length;
+  const loadMotif = (motif: (typeof starterMotifs)[number]) => {
+    changed();
+    setBlock(false);
+    dispatch({ type: 'load', state: motif.state });
+    clock.setTime(0);
+    clock.setPlaying(true);
+  };
   return (
-    <main className="games-page">
+    <>
       <GameNav active="garden" />
-      <h1>Build a circuit. Send it a pulse.</h1>
-      <p>
-        Start with one cell. Add a neighbor, then follow the signal. Underlined
-        words open little explanations—hover, tap, or use your keyboard.
-      </p>
-      <div className="game-steps">
-        <span className={reached ? 'done' : ''}>1 · Make a cell fire</span>
-        <span className={reached > 1 ? 'done' : ''}>
-          2 · Pass the signal on
-        </span>
-        <span className={gardenHasFeedback(edges) ? 'done' : ''}>
-          3 · Add feedback
-        </span>
-        <span className={cells.some((c) => c.kind === 'inh') ? 'done' : ''}>
-          4 · Try an inhibitory cell
-        </span>
-      </div>
-      <div className="game-surface">
-        <div className="game-workspace">
-          <div className="game-board">
-            <div className="game-caption">
-              <span>
-                {cells.length} model {cells.length === 1 ? 'neuron' : 'neurons'}{' '}
-                · {edges.length} connections
-              </span>
-              <span>Click a cell to inspect it</span>
+      <main className="games-page">
+        <header className="game-header">
+          <span className="game-kicker">Chapter 02 · Small circuits</span>
+          <h1>Build a circuit. Send it a pulse.</h1>
+          <p>
+            Wire excitatory and inhibitory{' '}
+            <Explain
+              title="Leaky integrate-and-fire (LIF)"
+              text="The model adds incoming currents to change a cell’s membrane voltage. The voltage also leaks back toward rest. Crossing a threshold creates a spike event and resets the voltage. It approximates when a neuron fires, without calculating an action potential’s detailed shape."
+            >
+              integrate-and-fire neurons
+            </Explain>{' '}
+            together, inject current into one cell, and watch whether the signal
+            dies out, travels down a chain, or echoes through a loop. Below the
+            sandbox, test a real cortical culture grown in a dish.
+          </p>
+        </header>
+        <div className="game-surface">
+          <div className="game-surface-bar">
+            <div className="game-presets" aria-label="Starter motifs">
+              <span className="game-small">Load motif:</span>
+              {starterMotifs.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className="preset-chip"
+                  onClick={() => loadMotif(m)}
+                >
+                  {m.label}
+                </button>
+              ))}
             </div>
+            <div className="game-steps" aria-label="Exploration checklist">
+              <span className={reached ? 'done' : ''}>1. Spike</span>
+              <span className={reached > 1 ? 'done' : ''}>2. Chain</span>
+              <span className={gardenHasFeedback(edges) ? 'done' : ''}>
+                3. Loop
+              </span>
+              <span className={cells.some((c) => c.kind === 'inh') ? 'done' : ''}>
+                4. Inhibition
+              </span>
+            </div>
+          </div>
+          <div className="game-workspace">
+            <div className="game-board">
+              <div className="game-caption">
+                <span>
+                  {cells.length}{' '}
+                  {cells.length === 1 ? 'model neuron' : 'model neurons'} ·{' '}
+                  {edges.length}{' '}
+                  {edges.length === 1 ? 'connection' : 'connections'}
+                </span>
+                <span>Click any cell to inspect or connect</span>
+              </div>
             <GardenNetwork
               cells={cells}
               edges={edges}
@@ -190,8 +292,8 @@ export default function Garden() {
                     text="Voltage is the electrical potential inside a cell relative to outside. Here it starts at −65 millivolts. The cell’s shading and this trace follow the same computed voltage."
                   >
                     voltage
-                  </Explain>
-                  ;{' '}
+                  </Explain>{' '}
+                  while{' '}
                   <Explain
                     title="Leak"
                     text="When input stops, charge does not stay forever. The model drifts toward its resting voltage. A 20 ms time constant describes how quickly the difference decays."
@@ -246,7 +348,6 @@ export default function Garden() {
                   , the input that changes voltage.
                 </p>
                 <Button
-                  variant="outline"
                   onClick={() => {
                     dispatch({ type: 'pulse', id: selected });
                     setEditNotice('');
@@ -364,11 +465,28 @@ export default function Garden() {
         </Button>
       </div>
       <details className="game-details">
-        <summary>Equations, parameters, and what these events mean</summary>
+        <summary>
+          How the simulation works: pulse, threshold, delay, and equations
+        </summary>
+        <ol className="game-explanation-list">
+          <li>
+            <strong>Inject current into the selected cell.</strong> Its voltage
+            rises while some charge leaks away; a weak pulse never reaches
+            threshold.
+          </li>
+          <li>
+            <strong>Crossing −50 mV triggers a spike event.</strong> The cell
+            flashes and resets to −65 mV for 3 ms.
+          </li>
+          <li>
+            <strong>Connected cells receive synaptic current 2 ms later.</strong>{' '}
+            Excitatory synapses add current; inhibitory synapses subtract it.
+          </li>
+        </ol>
         <p>
-          τ dV/dt = Vrest − V + R(Ipulse + Isyn). At threshold: emit an event,
-          reset, and wait through the refractory period. Events arrive at
-          connected cells 2 ms later; their current decays exponentially.
+          τ dV/dt = Vrest − V + R(Ipulse + Isyn). Playback slows down a
+          calculated 600 ms response.{' '}
+          <a href="/learn">Review the single-neuron equations.</a>
         </p>
         <dl>
           <dt>Rest / reset / threshold</dt>
@@ -382,13 +500,20 @@ export default function Garden() {
           <dt>Pulse intervals</dt>
           <dd>40–75; optionally 170–205 ms</dd>
         </dl>
-        <p>
-          These are teaching parameters. Connections are the ones you build;
-          these cells are not identified neurons from a fly or a culture.
-        </p>
       </details>
-      <ResearchMedia game="garden" />
       <CultureChallenge />
+      <ChapterNext
+        previous={{ label: '01 One neuron', href: '/learn' }}
+        next={{
+          kicker: 'Chapter 03 · Wiring test',
+          title: 'Which wiring did the work?',
+          summary:
+            'If a connectome-based model solves a task accurately, did the fly wiring actually cause that performance — or did the trained readout do all the work?',
+          href: '/games/wiring',
+          label: 'Continue to Wiring test',
+        }}
+      />
     </main>
+    </>
   );
 }

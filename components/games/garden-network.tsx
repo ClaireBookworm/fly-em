@@ -72,9 +72,6 @@ export default function GardenNetwork({
       role="group"
       aria-label="Editable circuit with schematic branching neurons. Select a cell to inspect or delete it."
     >
-      <text x="22" y="27" className="garden-figure-label">
-        Schematic neurons · computed activity
-      </text>
       {edges.map((edge) => {
         const source = byId.get(edge.from),
           target = byId.get(edge.to);
@@ -239,7 +236,7 @@ export default function GardenNetwork({
               {cell.id === pulseCell && (
                 <g className="garden-electrode">
                   <path
-                    d="M37 -65L8 -24M42 -62L12 -23"
+                    d="M36 -56L8 -23M41 -53L12 -22"
                     stroke={
                       injected ? 'var(--ink-warm)' : 'var(--muted-foreground)'
                     }
@@ -247,8 +244,8 @@ export default function GardenNetwork({
                     fill="none"
                   />
                   <text
-                    x="42"
-                    y="-68"
+                    x="44"
+                    y="-52"
                     className="garden-figure-label"
                     style={{ fill: injected ? 'var(--ink-warm)' : undefined }}
                   >

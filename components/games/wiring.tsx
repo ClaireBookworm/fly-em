@@ -3,6 +3,7 @@
 /* oxlint-disable react/react-compiler, jsx-a11y/prefer-tag-over-role */
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { ChapterNext } from '@/components/chapter-next';
 import { Explain, GameClock, GameNav, MiniTrace, useGameClock } from './shared';
 import ResearchMedia from './research-media';
 import {
@@ -130,18 +131,55 @@ export default function WiringGame() {
       setBusy(false);
     }, 30);
   };
+  const sensorWindows = useMemo(
+    () =>
+      [0, 1, 2, 3].map((w) =>
+        Array.from({ length: 12 }, (_, s) => {
+          let sum = 0;
+          for (let f = w * 6; f < (w + 1) * 6; f++) sum += m.pixels[f][s];
+          return sum / 6;
+        }),
+      ),
+    [m],
+  );
   return (
-    <main className="games-page">
+    <>
       <GameNav active="wiring" />
-      <h1>Which wiring did the work?</h1>
-      <p>
-        Teach three models to read a moving dot: left or right. They see the
-        same movies. Can you identify the one with fly connections just from its
-        performance?
-      </p>
-      {error && <p role="alert">{error}</p>}
-      <div className="game-surface">
-        <div className="game-workspace">
+      <main className="games-page">
+        <header className="game-header">
+          <span className="game-kicker">Chapter 03 · Wiring test</span>
+          <h1>Which wiring did the work?</h1>
+          <p>
+            A dot moves left or right across twelve light sensors. Train a
+            simple{' '}
+            <Explain
+              title="Decoder · the part that learns the answer"
+              text="The decoder multiplies its input numbers by learned weights and adds them into one score. Training chooses weights so leftward examples score near −1 and rightward examples near +1. At test time, only the movie is supplied; the score’s sign chooses the answer. Connections inside the network never learn."
+            >
+              linear decoder
+            </Explain>{' '}
+            on top of three anonymized systems — one wired from a fly brain, one
+            scrambled, and one with no network at all — then see whether test
+            accuracy can tell them apart.
+          </p>
+        </header>
+        {error && <p role="alert">{error}</p>}
+        <div className="game-surface">
+          <ol className="game-learning-steps game-learning-steps-inline">
+            <li>
+              <strong>1. Train on 96 movies</strong>
+              <span>48 leftward, 48 rightward</span>
+            </li>
+            <li>
+              <strong>2. Compare test scores</strong>
+              <span>48 unseen movies, fixed weights</span>
+            </li>
+            <li>
+              <strong>3. Guess &amp; open the box</strong>
+              <span>Which model used fly wiring?</span>
+            </li>
+          </ol>
+          <div className="game-workspace">
           <div className="game-board">
             <div className="game-caption">
               <span>Input · 24 frames / movie</span>
@@ -213,15 +251,20 @@ export default function WiringGame() {
             <div className="game-toolbar">
               <Button disabled={!data || busy} onClick={train}>
                 {busy
-                  ? 'Training…'
+                  ? 'Fitting decoders…'
                   : decoders
-                    ? 'Train again'
-                    : 'Train all three models'}
+                    ? 'Train & test again'
+                    : 'Train decoders & test'}
               </Button>
               <span className="game-small">
                 96 training movies · 48 separate test movies
               </span>
             </div>
+            <p className="game-small">
+              All three get the same examples. Start position, travel distance,
+              brightness and noise vary. The movie shown here is a separate
+              example you can replay; pressing Play does not train anything.
+            </p>
             <div className="game-models">
               {order.map((mi, i) => (
                 <Button
@@ -238,7 +281,7 @@ export default function WiringGame() {
                   <span>
                     {decoders
                       ? `${scores[mi]} / 48 correct`
-                      : 'Not trained yet'}
+                      : 'Decoder not trained'}
                   </span>
                   <span>{revealed ? labels[mi] : 'Identity hidden'}</span>
                 </Button>
@@ -281,12 +324,74 @@ export default function WiringGame() {
             )}
           </div>
           <aside className="game-inspector">
-            <h2>Inside model {'ABC'[selected]}</h2>
+            <h2>
+              {revealed
+                ? `Inside model ${'ABC'[selected]}`
+                : 'Blind test · identities hidden'}
+            </h2>
             {!revealed ? (
-              <p>
-                Make a prediction, then reveal the wiring to inspect its units.
-                The performance table is deliberately blind.
-              </p>
+              <div className="wiring-blind-panel">
+                <p className="game-small">
+                  Models A, B, and C hide three different architectures in
+                  shuffled order. Train them, inspect their accuracy, and commit
+                  a guess before opening the box.
+                </p>
+                <ul className="wiring-candidates">
+                  <li>
+                    <strong>Fly connectome</strong>
+                    <span>32 units wired from a fly heading circuit</span>
+                  </li>
+                  <li>
+                    <strong>Scrambled weights</strong>
+                    <span>Same weight values shuffled across pairs</span>
+                  </li>
+                  <li>
+                    <strong>Sensors only</strong>
+                    <span>No recurrent network — raw brightness windows</span>
+                  </li>
+                </ul>
+                <div className="wiring-windows">
+                  <span className="game-small">
+                    <strong>Current movie summary</strong> (4 time windows × 12
+                    sensors)
+                  </span>
+                  {sensorWindows.map((row, w) => (
+                    <div className="wiring-window-row" key={w}>
+                      <span>t{w + 1}</span>
+                      <div className="wiring-window-cells">
+                        {row.map((val, s) => (
+                          <i
+                            key={s}
+                            style={{ opacity: 0.08 + Math.min(1, val) * 0.92 }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <span className="game-small">
+                    Notice the diagonal shift from t1 → t4: that order alone
+                    encodes motion direction.
+                  </span>
+                </div>
+                {decoders && (
+                  <div className="wiring-score-bars">
+                    <span className="game-small">
+                      <strong>Held-out test accuracy (48 movies)</strong>
+                    </span>
+                    {order.map((mi, i) => (
+                      <div className="wiring-score-row" key={i}>
+                        <span>Model {'ABC'[i]}</span>
+                        <div className="wiring-score-track">
+                          <div
+                            style={{ width: `${(scores[mi] / 48) * 100}%` }}
+                          />
+                        </div>
+                        <output>{scores[mi]}/48</output>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             ) : modelIndex === 2 ? (
               <>
                 <h3>A classifier with no recurrent cells</h3>
@@ -376,6 +481,11 @@ export default function WiringGame() {
                   </Explain>
                   : {run?.states[frame][cell].toFixed(3)} a.u.
                 </p>
+                <p className="game-small">
+                  Green = positive, purple = negative; stronger color means a
+                  larger value. These units continuously change a number, with
+                  no spike threshold. Click one to follow it in the graph.
+                </p>
                 <MiniTrace
                   values={run?.states.map((s) => s[cell]) ?? [0, 0]}
                   cursor={clock.time}
@@ -406,7 +516,7 @@ export default function WiringGame() {
         </div>
         <GameClock clock={clock} label="input movie" />
       </div>
-      <h2>Where does the useful information enter?</h2>
+      <h2>Does the answer depend on the network?</h2>
       <p>
         The{' '}
         <Explain
@@ -415,8 +525,10 @@ export default function WiringGame() {
         >
           decoder
         </Explain>{' '}
-        is the part that learns. Both recurrent models can also receive the
-        movie features directly, like a cable going around the network.
+        can read the network’s activity. With the direct sensor route on, it
+        also gets the movie’s brightness summaries without going through the
+        network. It may learn to use that route instead. Turn it off and train
+        again to make the two network models rely on their unit activity.
       </p>
       <div className="game-toolbar">
         <Button
@@ -430,7 +542,7 @@ export default function WiringGame() {
             clearIntervention();
           }}
         >
-          Direct movie cable: {bypass ? 'connected' : 'cut'}
+          Direct sensor route: {bypass ? 'on' : 'off'}
         </Button>
         <Button
           variant="outline"
@@ -448,14 +560,21 @@ export default function WiringGame() {
         </Button>
       </div>
       <p className="game-small">
-        Changing the cable or seed requires fresh training. The movie-only
-        baseline always receives its input. This toy task is deliberately easy
-        enough for a direct decoder; it tests what the animation alone can
-        establish.
+        Changing this route or the seed requires fresh training. The sensor-only
+        comparison always receives its input. This task is deliberately simple
+        enough to solve without recurrent cells. Similar scores would mean
+        anatomy wasn’t needed for this particular result, not that wiring never
+        matters in real brains.
       </p>
       {revealed && decoders && modelIndex !== 2 && (
         <section className="game-surface game-board">
-          <h2>Break this implementation. Then let it adapt.</h2>
+          <h2>Which units does the trained answer rule rely on?</h2>
+          <p className="game-small">
+            Silence units by holding their activity at zero, then retest with
+            the answer rule unchanged. Does performance fall? Retraining asks a
+            second question: can a new answer rule use the remaining signals?
+            Only the decoder adapts; the network doesn’t repair its connections.
+          </p>
           <div className="game-toolbar">
             <Button
               variant="outline"
@@ -534,6 +653,19 @@ export default function WiringGame() {
         </p>
       </details>
       <ResearchMedia game="wiring" />
+      <ChapterNext
+        previous={{ label: 'Circuit Garden', href: '/games/garden' }}
+        secondary={{ label: 'Back to the Essay', href: '/' }}
+        next={{
+          kicker: 'Full Workbench · Connectome Lab',
+          title: 'Step into three real fly circuits',
+          summary:
+            'Inspect actual MaleCNS electron-microscopy reconstructions for looming escape, internal compass, and visual motion — and compare three neuron models against living fly recordings.',
+          href: '/explore',
+          label: 'Open Connectome Lab',
+        }}
+      />
     </main>
+    </>
   );
 }

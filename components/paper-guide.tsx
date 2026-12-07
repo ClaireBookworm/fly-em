@@ -12,9 +12,15 @@ export function PaperGuide({
   return (
     <section className="paper-guide">
       <div className="paper-shortlist">
-        <strong>Three circuits · three papers</strong>
+        <strong>Source papers:</strong>
         {(Object.keys(papers) as CircuitKey[]).map((key) => (
-          <a key={key} href={papers[key].url} target="_blank" rel="noreferrer">
+          <a
+            key={key}
+            href={papers[key].url}
+            target="_blank"
+            rel="noreferrer"
+            className={key === selected ? 'is-current' : undefined}
+          >
             {papers[key].author} ↗
           </a>
         ))}

@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Explain } from './shared';
+import ResearchMedia from './research-media';
 type Trial = {
   id: string;
   pre: { fraction: number };
@@ -47,11 +48,41 @@ export default function CultureChallenge() {
     after = median(trials.map((t) => t.stim.fraction));
   return (
     <section className="game-details">
-      <h2>Now predict a real culture’s response.</h2>
+      <h2>What changes when real neurons grow in separate groups?</h2>
       <p>
-        In this experiment, light stimulates cells at irregular times. Will each
-        collective burst recruit more of the culture, fewer cells, or about the
-        same fraction?
+        In the sandbox, you choose every connection. In{' '}
+        <a href="https://doi.org/10.1126/sciadv.ade1755">
+          Yamamoto and colleagues’ experiment
+        </a>
+        , cortical neurons grew on a printed pattern on glass. Four “islands”
+        held groups of cells; narrow{' '}
+        <Explain
+          title="A bridge is a path for neuronal branches"
+          text="The researchers printed a growth-supporting coating in squares joined by narrow tracks. Neurites—the cells’ growing branches—could extend along those tracks between islands. One bridge means one growth track between neighboring islands, not one neuron, one axon or one synapse. The full cell-to-cell wiring is not specified by the pattern."
+          source="https://doi.org/10.1126/sciadv.ade1755"
+        >
+          bridges
+        </Explain>{' '}
+        let branches grow between them. Other cultures had three bridges per
+        neighboring pair, or one continuous area with no gaps.
+      </p>
+      <p>
+        The researchers stimulated selected cells with light at irregular times
+        and recorded{' '}
+        <Explain
+          title="Reading activity through calcium fluorescence"
+          text="A fluorescent calcium indicator brightens as calcium changes inside a neuron. The authors used these recordings to infer activity and detect collective events. Calcium fluorescence is slower than a voltage spike; this plot uses the authors’ processed event summaries, not electrical recordings."
+          source="https://doi.org/10.1126/sciadv.ade1755"
+        >
+          calcium fluorescence
+        </Explain>
+        . During a collective burst, how much of the culture joined in? For
+        example, 40 of 100 recorded cells participating would mean 40%.
+      </p>
+      <p className="game-small">
+        These are recorded experiments, separate from your circuit above. The
+        buttons select groups of cultures grown with different layouts; they
+        don’t rewire the same dish or run another simulation.
       </p>
       <div className="game-toolbar">
         {['One bridge', 'Three bridges', 'Merged'].map((name, i) => (
@@ -72,56 +103,83 @@ export default function CultureChallenge() {
       <div className="game-two">
         <div>
           <svg
-            viewBox="0 0 440 190"
-            className="game-scene"
+            viewBox="0 0 440 275"
+            className="game-scene culture-layout"
             role="img"
-            aria-label={`${descriptions[layout]}; schematic architecture`}
+            aria-label={`${descriptions[layout]}. Each island holds many neurons; bridges are printed tracks for their branches. Cell drawings are illustrative, not recorded positions.`}
           >
             {layout === 2 ? (
-              <rect
-                x="100"
-                y="25"
-                width="220"
-                height="130"
-                rx="4"
-                fill="var(--secondary)"
-                stroke="var(--foreground)"
-              />
-            ) : (
               <>
-                {[0, 1, 2, 3].map((i) => (
-                  <rect
+                <rect
+                  x="80"
+                  y="50"
+                  width="280"
+                  height="170"
+                  rx="4"
+                  fill="var(--secondary)"
+                  stroke="var(--foreground)"
+                />
+                <text x="220" y="24" textAnchor="middle">
+                  One continuous growth area
+                </text>
+                {Array.from({ length: 24 }, (_, i) => (
+                  <CellSketch
                     key={i}
-                    x={105 + (i % 2) * 145}
-                    y={20 + Math.floor(i / 2) * 90}
-                    width="70"
-                    height="55"
-                    rx="4"
-                    fill={i % 2 ? 'var(--surface-accent)' : 'var(--secondary)'}
-                    stroke="var(--foreground)"
+                    x={104 + (i % 6) * 45}
+                    y={72 + Math.floor(i / 6) * 41}
                   />
                 ))}
+                <text x="220" y="252" textAnchor="middle">
+                  No separating gaps or bridges
+                </text>
+              </>
+            ) : (
+              <>
                 {Array.from({ length: layout === 0 ? 1 : 3 }, (_, i) => (
                   <path
                     key={i}
-                    d={`M175 ${42 + i * 5}H250 M175 ${132 + i * 5}H250 M${133 + i * 5} 75V110 M${278 + i * 5} 75V110`}
-                    stroke="var(--foreground)"
+                    d={`M180 ${80 + (i - (layout === 0 ? 0 : 1)) * 8}H260 M180 ${190 + (i - (layout === 0 ? 0 : 1)) * 8}H260 M${130 + (i - (layout === 0 ? 0 : 1)) * 8} 110V160 M${310 + (i - (layout === 0 ? 0 : 1)) * 8} 110V160`}
+                    stroke="var(--primary)"
+                    strokeWidth="3"
                   />
                 ))}
+                {[0, 1, 2, 3].map((i) => (
+                  <g
+                    key={i}
+                    transform={`translate(${80 + (i % 2) * 180}, ${50 + Math.floor(i / 2) * 110})`}
+                  >
+                    <rect
+                      width="100"
+                      height="60"
+                      rx="4"
+                      fill="var(--secondary)"
+                      stroke="var(--foreground)"
+                    />
+                    {Array.from({ length: 6 }, (_, j) => (
+                      <CellSketch
+                        key={j}
+                        x={18 + (j % 3) * 32}
+                        y={16 + Math.floor(j / 3) * 28}
+                      />
+                    ))}
+                  </g>
+                ))}
+                <text x="16" y="24">
+                  Island = a group of neurons
+                </text>
+                <path
+                  d="M130 30V46 M220 205V230"
+                  stroke="var(--muted-foreground)"
+                />
+                <text x="220" y="252" textAnchor="middle">
+                  {layout === 0 ? '1 growth track' : '3 growth tracks'} between
+                  neighbors
+                </text>
               </>
             )}
-            <text
-              x="220"
-              y="182"
-              textAnchor="middle"
-              fontSize="12"
-              fill="currentColor"
-            >
-              Layout schematic · not an activity replay
-            </text>
           </svg>
           <p className="game-small">
-            {descriptions[layout]}.{' '}
+            Layout schematic; cell counts and positions are illustrative.{' '}
             <Explain
               title="Calcium-derived burst participation"
               text="The authors detected population events from calcium-imaging data, then measured the fraction of recorded cells participating. Each point here is one culture’s median event participation in that condition. This is not a voltage trace or a count of individual action potentials."
@@ -130,6 +188,11 @@ export default function CultureChallenge() {
               Burst participation
             </Explain>{' '}
             measures how much of the recorded population joins an event.
+          </p>
+          <p>
+            With this layout, will bursts involve{' '}
+            <strong>fewer cells, more cells, or about the same fraction</strong>{' '}
+            during stimulation?
           </p>
           <div className="game-toolbar">
             {['Fewer cells', 'About the same', 'More cells'].map((g, i) => (
@@ -236,6 +299,11 @@ export default function CultureChallenge() {
                   inspect another.
                 </p>
               )}
+              <p className="game-small">
+                Each endpoint is that culture’s median participation across
+                detected bursts. A lower value means smaller group events; it
+                does not by itself mean that every cell fired less often.
+              </p>
             </>
           )}
         </div>
@@ -253,6 +321,44 @@ export default function CultureChallenge() {
         . From the authors’ processed “Median Fraction” per trial. The sandbox
         above is not fitted to these cultures.
       </p>
+      <details className="game-details">
+        <summary>
+          What did the experiment control—and what does the sandbox leave out?
+        </summary>
+        <p>
+          The printed coating constrained where neurons and their branches could
+          grow. It changed how groups could communicate without prescribing
+          every synapse. Light stimulation was the intervention; calcium imaging
+          provided the activity readout. The plot pairs each culture’s
+          measurements before and during stimulation, then lets you compare the
+          different growth layouts.
+        </p>
+        <p>
+          The sandbox above lets you specify each connection and uses chosen
+          electrical parameters. It does not grow cells, infer their wiring, or
+          generate calcium fluorescence. Matching a culture’s burst size alone
+          would not establish that those model parameters or connections match
+          its biology.
+        </p>
+      </details>
+      <ResearchMedia game="garden" />
     </section>
+  );
+}
+
+function CellSketch({ x, y }: { x: number; y: number }) {
+  return (
+    <g
+      transform={`translate(${x}, ${y})`}
+      stroke="var(--primary)"
+      fill="var(--primary)"
+    >
+      <path
+        d="M0 0L-10 -7M-7 -5L-7 -11M0 0L8 -7M0 0L10 8M6 5L13 4"
+        fill="none"
+        strokeWidth="1"
+      />
+      <circle r="3" />
+    </g>
   );
 }
